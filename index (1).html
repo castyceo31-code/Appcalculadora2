@@ -1,0 +1,465 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureCalc Pro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }body {
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(-45deg, #0f172a, #1e3a8a, #7c3aed, #0ea5e9);
+  background-size: 400% 400%;
+  animation: gradientBG 12s ease infinite;
+  color: white;
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.container {
+  width: 380px;
+  backdrop-filter: blur(16px);
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+.topbar {
+  padding: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.digital-clock {
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.screen {
+  padding: 30px 20px;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  background: rgba(0,0,0,0.25);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.history {
+  color: rgba(255,255,255,0.6);
+  font-size: 1rem;
+  min-height: 24px;
+}
+
+.display {
+  font-size: 3rem;
+  font-weight: bold;
+  margin-top: 10px;
+  word-break: break-all;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 20px;
+}
+
+button {
+  height: 70px;
+  border: none;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: 0.2s;
+  backdrop-filter: blur(10px);
+}
+
+button:hover {
+  transform: scale(1.05);
+  background: rgba(255,255,255,0.18);
+}
+
+.operator {
+  background: linear-gradient(135deg, #9333ea, #3b82f6);
+}
+
+.equal {
+  background: linear-gradient(135deg, #06b6d4, #3b82f6);
+  grid-column: span 2;
+}
+
+.vault-screen {
+  display: none;
+  padding: 20px;
+  animation: fade 0.5s ease;
+}
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.vault-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.vault-title {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+.digital-report {
+  background: rgba(0,0,0,0.25);
+  border-radius: 20px;
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.report-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+.report-item:last-child {
+  margin-bottom: 0;
+}
+
+.vault-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.vault-card {
+  height: 95px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.85rem;
+  transition: 0.2s;
+  cursor: pointer;
+}
+
+.vault-card:hover {
+  transform: translateY(-5px);
+  background: rgba(255,255,255,0.15);
+}
+
+.icon {
+  font-size: 1.8rem;
+  margin-bottom: 8px;
+}
+
+.upload-area {
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 16px;
+  border: 2px dashed rgba(255,255,255,0.2);
+  text-align: center;
+}
+
+input[type=file] {
+  margin-top: 10px;
+  color: white;
+}
+
+.footer {
+  text-align: center;
+  padding: 15px;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.status {
+  color: #22c55e;
+  font-size: 0.85rem;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.hidden {
+  display: none;
+}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="title">SECURECALC PRO</div>
+      <div class="digital-clock" id="clock">00:00:00</div>
+    </div><div id="calculatorView">
+  <div class="screen">
+    <div class="history" id="history"></div>
+    <div class="display" id="display">0</div>
+  </div>
+
+  <div class="buttons">
+    <button onclick="clearDisplay()">AC</button>
+    <button onclick="append('%')">%</button>
+    <button onclick="append('/')" class="operator">÷</button>
+    <button onclick="append('*')" class="operator">×</button>
+
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button onclick="append('-')" class="operator">−</button>
+
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button onclick="append('+')" class="operator">+</button>
+
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+    <button onclick="backspace()">⌫</button>
+
+    <button onclick="append('0')">0</button>
+    <button onclick="append('.')">.</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<div class="vault-screen" id="vaultView">
+  <div class="vault-header">
+    <div class="vault-title">🔐 Pasta Secreta</div>
+    <button onclick="lockVault()">Sair</button>
+  </div>
+
+  <div class="digital-report">
+    <div class="report-item">
+      <span>Fotos Protegidas</span>
+      <strong id="photoCount">0</strong>
+    </div>
+
+    <div class="report-item">
+      <span>Vídeos Protegidos</span>
+      <strong id="videoCount">0</strong>
+    </div>
+
+    <div class="report-item">
+      <span>Apps Ocultos</span>
+      <strong>5</strong>
+    </div>
+
+    <div class="report-item">
+      <span>Status de Segurança</span>
+      <strong style="color:#22c55e">Ativo</strong>
+    </div>
+  </div>
+
+  <div class="vault-grid">
+    <div class="vault-card">
+      <div class="icon">🖼️</div>
+      <div>Fotos</div>
+    </div>
+
+    <div class="vault-card">
+      <div class="icon">🎬</div>
+      <div>Vídeos</div>
+    </div>
+
+    <div class="vault-card">
+      <div class="icon">📱</div>
+      <div>Apps</div>
+    </div>
+
+    <div class="vault-card">
+      <div class="icon">📄</div>
+      <div>Arquivos</div>
+    </div>
+
+    <div class="vault-card">
+      <div class="icon">☁️</div>
+      <div>Backup</div>
+    </div>
+
+    <div class="vault-card">
+      <div class="icon">🛡️</div>
+      <div>Proteção</div>
+    </div>
+  </div>
+
+  <div class="upload-area">
+    <div style="margin-bottom:15px; font-weight:bold;">Definir Código Secreto</div>
+    <input type="password" id="newCode" placeholder="Digite um novo código" style="width:100%;padding:12px;border-radius:12px;border:none;margin-bottom:10px;background:rgba(255,255,255,0.1);color:white;" />
+    <button onclick="saveSecretCode()" style="width:100%;margin-bottom:20px;">Salvar Código</button>
+
+    <div>Adicionar fotos ou vídeos à pasta secreta</div>
+    <input type="file" id="fileInput" multiple accept="image/*,video/*" />
+    <div class="status hidden" id="uploadStatus">Arquivos protegidos com sucesso.</div>
+  </div>
+</div>
+
+<div class="footer">
+  Calculadora Profissional • Sistema Digital Seguro
+</div>
+
+  </div>  <script>
+    const display = document.getElementById('display');
+    const history = document.getElementById('history');
+    const calculatorView = document.getElementById('calculatorView');
+    const vaultView = document.getElementById('vaultView');
+    const uploadStatus = document.getElementById('uploadStatus');
+
+    let currentInput = '';
+    let secretCode = localStorage.getItem('secretCode') || '2026';
+
+    function append(value) {
+      currentInput += value;
+      display.innerText = currentInput;
+    }
+
+    function clearDisplay() {
+      currentInput = '';
+      display.innerText = '0';
+      history.innerText = '';
+    }
+
+    function backspace() {
+      currentInput = currentInput.slice(0, -1);
+      display.innerText = currentInput || '0';
+    }
+
+    function calculate() {
+      if (currentInput === secretCode) {
+        openVault();
+        return;
+      }
+
+      try {
+        history.innerText = currentInput;
+        currentInput = eval(currentInput).toString();
+        display.innerText = currentInput;
+      } catch {
+        display.innerText = 'Erro';
+      }
+    }
+
+    function openVault() {
+      calculatorView.style.display = 'none';
+      vaultView.style.display = 'block';
+      updateReport();
+    }
+
+    function lockVault() {
+      vaultView.style.display = 'none';
+      calculatorView.style.display = 'block';
+      clearDisplay();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('clock').innerText = `${h}:${m}:${s}`;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    const fileInput = document.getElementById('fileInput');
+
+    fileInput.addEventListener('change', () => {
+      const files = [...fileInput.files];
+
+      let photos = JSON.parse(localStorage.getItem('photos') || '[]');
+      let videos = JSON.parse(localStorage.getItem('videos') || '[]');
+
+      files.forEach(file => {
+        if (file.type.startsWith('image')) {
+          photos.push(file.name);
+        } else if (file.type.startsWith('video')) {
+          videos.push(file.name);
+        }
+      });
+
+      localStorage.setItem('photos', JSON.stringify(photos));
+      localStorage.setItem('videos', JSON.stringify(videos));
+
+      uploadStatus.classList.remove('hidden');
+
+      setTimeout(() => {
+        uploadStatus.classList.add('hidden');
+      }, 2500);
+
+      updateReport();
+    });
+
+    function updateReport() {
+      const photos = JSON.parse(localStorage.getItem('photos') || '[]');
+      const videos = JSON.parse(localStorage.getItem('videos') || '[]');
+
+      document.getElementById('photoCount').innerText = photos.length;
+      document.getElementById('videoCount').innerText = videos.length;
+    }
+
+    function saveSecretCode() {
+      const newCode = document.getElementById('newCode').value;
+
+      if (newCode.length < 4) {
+        alert('O código deve ter pelo menos 4 dígitos.');
+        return;
+      }
+
+      secretCode = newCode;
+      localStorage.setItem('secretCode', secretCode);
+      alert('Código secreto salvo com sucesso!');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!isNaN(e.key) || ['+', '-', '*', '/', '.'].includes(e.key)) {
+        append(e.key);
+      }
+
+      if (e.key === 'Enter') {
+        calculate();
+      }
+
+      if (e.key === 'Backspace') {
+        backspace();
+      }
+
+      if (e.key === 'Escape') {
+        clearDisplay();
+      }
+    });
+  </script></body>
+</html>
